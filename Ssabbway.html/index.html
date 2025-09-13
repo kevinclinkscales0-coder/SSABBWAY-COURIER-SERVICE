@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabbway Courier Service</title>
+<style>
+  :root {
+    --accent: #28a745;
+    --accent-dark: #218838;
+    --panel-bg: rgba(0,0,0,0.85);
+    --card-bg: rgba(255,255,255,0.06);
+    --text: #fff;
+  }
+
+  html, body {
+    margin:0;
+    padding:0;
+    height:100%;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding-top:120px;
+
+    /* Background image */
+    background: url('https://i.imgur.com/znfn0E9_d.webp') no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  /* Optional overlay for readability */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: -1;
+  }
+
+  header {
+    position: fixed;
+    top:0; left:0; right:0;
+    height:90px;
+    background: rgba(0,0,0,0.88);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color: var(--accent);
+    font-size:1.6rem;
+    font-weight:900;
+    box-shadow:0 4px 12px rgba(0,0,0,0.5);
+    z-index:1000;
+  }
+
+  .flip-stage {
+    width:760px;
+    max-width:calc(100% - 40px);
+    perspective:1400px;
+  }
+
+  .flip-container {
+    width:100%;
+    min-height:550px;
+    transform-style: preserve-3d;
+    transition: transform 850ms cubic-bezier(.2,.9,.2,1);
+    position: relative;
+  }
+
+  .panel {
+    position:absolute;
+    inset:0;
+    background: var(--panel-bg);
+    border-radius:14px;
+    padding:48px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    backface-visibility: hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:28px;
+  }
+
+  .front { transform: rotateY(0deg); z-index:2; }
+  .back { transform: rotateY(-180deg); }
+
+  .is-flipped { transform: rotateY(-180deg); }
+
+  h1 { margin:0; font-size:2rem; }
+  .subtitle { margin:0; color:#ccc; font-size:1.05rem; }
+
+  .form-wrap { width:100%; max-width:520px; margin-top:22px; }
+  form { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
+  input[type="text"] {
+    flex:1 1 320px;
+    padding:16px 14px;
+    border-radius:8px;
+    border:none;
+    font-size:1.05rem;
+    outline:none;
+  }
+  .btn {
+    padding:14px 20px;
+    border-radius:8px;
+    border:none;
+    background: var(--accent);
+    color:var(--text);
+    cursor:pointer;
+    font-weight:700;
+    font-size:1.02rem;
+  }
+  .btn:hover { background: var(--accent-dark); }
+
+  .track-head.center { text-align:center; margin-top:8px; }
+  .section { width:100%; max-width:640px; margin:30px 0; text-align:left; line-height:1.8; font-size:1.05rem; }
+  .center { text-align:center; }
+
+  .moving-button {
+    display:inline-block;
+    padding:15px 30px;
+    background-color: var(--accent);
+    color:white;
+    border-radius:5px;
+    animation: move 3s linear infinite;
+    font-weight:700;
+  }
+  @keyframes move {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(100%); }
+    100% { transform: translateX(0); }
+  }
+
+  .current-location {
+    font-size:1.08rem;
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+  .details {
+    width:100%;
+    display:none;
+    margin-top:24px;
+    gap:18px;
+    flex-direction:column;
+  }
+
+  .detail-card {
+    background: var(--card-bg);
+    border-radius:10px;
+    padding:20px;
+    display:flex;
+    gap:18px;
+    align-items:flex-start;
+    box-shadow:0 8px 24px rgba(0,0,0,0.5);
+  }
+
+  .icon {
+    width:46px;
+    height:46px;
+    flex:0 0 46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.6rem;
+    border-radius:8px;
+    background: rgba(255,255,255,0.02);
+  }
+  .card-content { font-size:1rem; line-height:1.6; }
+
+  .actions { display:flex; gap:14px; align-items:center; justify-content:center; margin-top:12px; }
+</style>
+</head>
+<body>
+
+<header>🚚 Sabbway Courier Service</header>
+
+<div class="flip-stage">
+  <div id="flip" class="flip-container">
+<!-- FRONT -->
+    <section class="panel front">
+      <h1>Track Your Package</h1>
+      <p class="subtitle">Enter your tracking number to view delivery progress</p>
+      <div class="form-wrap">
+        <form id="trackForm" onsubmit="return onSubmitTrack(event)">
+          <input id="trackingInput" type="text" placeholder="Enter Tracking Number" required>
+          <button class="btn" type="submit">Track Package</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- BACK -->
+    <section class="panel back">
+      <div class="track-head center">
+        <h1>Your Package is in Transit!</h1>
+        <p class="subtitle" style="margin-top:8px">Real-time delivery progress</p>
+      </div>
+
+      <div class="section">
+        <strong>Destination Address:</strong><br>
+        Zum Schussenursprung 22<br>
+        88427 Bad Schussenried<br>
+        DEUTSCHLAND
+      </div>
+
+      <div class="center"><div class="moving-button">In Transit...</div></div>
+
+      <div class="section current-location">
+        <strong>Package is currently in:</strong> <span id="locationText">Ghana</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="detailsBtn" onclick="toggleDetails()">See Package Details</button>
+      </div>
+
+      <div id="details" class="details">
+        <div class="detail-card"><div class="icon">📦</div><div class="card-content"><strong>Weight : </strong> 94kg</div></div>
+        <div class="detail-card"><div class="icon">📝</div><div class="card-content"><strong>Description : </strong> 92kg of Gold bars + 2kg safe box = 94kg total</div></div>
+        <div class="detail-card"><div class="icon">🏠</div><div class="card-content"><strong>Recipient Address : </strong>Zum Schussenursprung 22<br>88427 Bad Schussenried<br>DEUTSCHLAND</div></div>
+        <div class="detail-card"><div class="icon">🚚</div><div class="card-content"><strong>Sender / Billing Address : </strong>124 HOSPITAL ROAD<br>TEMA, 00233<br>Ghana</div></div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<script>
+const VALID = 'ThgW8pDf6t1';
+const START_KEY = 'sabbway_start_date';
+const MS_DAY = 24*60*60*1000;
+const flipEl = document.getElementById('flip');
+const detailsEl = document.getElementById('details');
+const detailsBtn = document.getElementById('detailsBtn');
+const locationText = document.getElementById('locationText');
+
+function onSubmitTrack(e){
+  e.preventDefault();
+  const code = document.getElementById('trackingInput').value.trim();
+  if(code !== VALID){ alert('Invalid tracking number'); return false; }
+  if(!localStorage.getItem(START_KEY)) localStorage.setItem(START_KEY,new Date().toISOString());
+  flipEl.classList.add('is-flipped');
+  setTimeout(() => {
+    updateLocationText();
+    detailsEl.style.display = 'none';
+    detailsBtn.textContent = 'See Package Details';
+  },900);
+  return false;
+}
+
+function toggleDetails(){
+  if(detailsEl.style.display==='flex'){
+    detailsEl.style.display='none';
+    detailsBtn.textContent='See Package Details';
+  }else{
+    detailsEl.style.display='flex';
+    detailsBtn.textContent='Hide Package Details';
+  }
+}
+
+function computeLocation(){
+  const start = localStorage.getItem(START_KEY);
+  let startDate = start ? new Date(start) : new Date();
+  const days = Math.floor((new Date()-startDate)/MS_DAY);
+  if(days<7) return 'Ghana';
+  if(days<14) return 'Bamako, Mali 🇲🇱';
+  return 'Mauritania 🇲🇷';
+}
+
+function updateLocationText(){ locationText.textContent = computeLocation(); }
+setInterval(updateLocationText,60*60*1000);
+window.addEventListener('focus',updateLocationText);
+</script>
+
+</body>
+</html>
